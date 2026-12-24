@@ -154,7 +154,7 @@ function landscape(){
  let vignette=c.createRadialGradient(.52*W,.51*H,.25*min(W,H),.5*W,.5*H,.57*Math.hypot(W,H));vignette.addColorStop(0,'#01041600');vignette.addColorStop(1,'#0103139e');c.fillStyle=vignette;c.fillRect(0,0,W,H)
 }
 // Points are specified in tree space. Height = 1, positive z faces the viewer.
-const dust=[],balls=[],white=[.84,.98,1],mint=[.27,.87,.85],ice=[.21,.62,1],gold=[1,.58,.17],pear=[1,.85,.51],rose=[1,.12,.068];
+const dust=[],balls=[],white=[.84,.98,1],ice=[.21,.62,1],mint=[.27,.87,.85],violet=[.6,.32,1],pink=[1,.4,.85],gold=[1,.58,.17],pear=[1,.85,.51],rose=[1,.12,.068],tints=[ice,violet,pink];
 seed=11020;
 function dot(x,y,z,size,color,kind=0,intensity=1){
  (kind==5?balls:dust).push(x,y,z,size,color[0]*intensity,color[1]*intensity,color[2]*intensity,kind,rand())
@@ -172,7 +172,7 @@ for(let l=0;l<14;l++){
  return [r*cos(angle),y,r*sin(angle)]}
  for(let j=0;j<38;j++){
  let u=.17+.83*j/38,side=j%2?1:-1,sweep=(.34+rand()*.9)*sin(u*Math.PI)*side;
- let tint=rand()<.42?ice:mint;
+ let tint=tints[(rand()*3)|0];
  for(let q=0;q<9;q++){
  let v=q/9,[x,y,z]=branch(u+.068*v*(1-u),sweep*v);
  let snow=rand()<.16+.37*v*u;
@@ -181,7 +181,7 @@ for(let l=0;l<14;l++){
  }
  for(let j=0;j<75;j++){
  let u=rand(),[x,y,z]=branch(u);
- dot(x,y+jitter()*.005,z,1+rand()*1.9,rand()<.61?white:ice,0,.27+.78*u);
+ dot(x,y+jitter()*.005,z,1+rand()*1.9,rand()<.55?white:tints[(rand()*3)|0],0,.27+.78*u);
  }
  let [x,y,z]=branch(1);
  if(rand()<.49)dot(x,y,z,14+rand()*26,rand()<.6?pear:white,2,.95);
@@ -383,7 +383,7 @@ function renderTree(t,yaw){
  gl.uniform2f(loc.screen,W,H);gl.uniform2f(loc.center,X,Y);gl.uniform1f(loc.scale,S);
  gl.uniform4f(loc.lens,sp,cp,dist,focus);gl.uniform1f(loc.time,t);gl.uniform1f(loc.yaw,yaw);gl.drawArrays(gl.POINTS,0,count);return}
  let c=fallback;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';
- const colors=['#76dfff','#fff4df','#ffb445','#ff4145'];
+ const colors=['#76dfff','#fff4df','#ffb445','#ff4145','#a86bff','#ff6bd6'];
  for(let i=0;i<raw.length;i+=9){
  let h=raw[i+1],k=raw[i+7],u=raw[i+8];if(k===9)continue;
  if((k===0||k===3||k===4)&&u>.25)continue;
@@ -397,7 +397,7 @@ function renderTree(t,yaw){
  else if(k===8){let b=abs(raw[i]);if(t<15.36+2.91*b||t>20.3||u>.23)continue;[x,h,z]=heart(b,Math.sign(raw[i]));x+=raw[i+1]*.019}
  let [px,py,dd]=project(x,h,z),d=raw[i+3]*dd/800;
   if(z<0&&k<6&&k!==4&&k!==0)continue;
- let idx=raw[i+4]<raw[i+6]?(raw[i+4]<.5?0:1):raw[i+5]<raw[i+4]*.25?3:2;
+ let idx=raw[i+6]>raw[i+5]*1.15?(raw[i+4]>raw[i+6]*.85?5:raw[i+4]>raw[i+6]*.42?4:0):raw[i+4]<raw[i+6]?(raw[i+4]<.5?0:1):raw[i+5]<raw[i+4]*.25?3:2;
  c.fillStyle=colors[idx];c.globalAlpha=(.58+.32*cos(66*u+3*t))*(k===4?.58:1);
  if(k===2)gleam(c,px,py,d*.49,'255,218,135');
  else if(k===1||k===5){c.beginPath();c.arc(px,py,d*(k===5?.42:.14),0,TAU);c.fill()}
